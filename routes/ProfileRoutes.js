@@ -1,7 +1,7 @@
 import express from "express";
 
 import upload from "../middleware/upload.js";
-import createProfile from "../controller/ProfileController.js";
+import profileController from "../controller/profileController.js";
 
 const router = express.Router();
 
@@ -25,7 +25,14 @@ router.post(
       maxCount: 1,
     },
   ]),
-  createProfile,
+  profileController.createProfile,
 );
+
+
+router.get("/allProfiles", profileController.getAllProfile);
+
+router.get("/:id", profileController.profileById);
+
+router.delete("/:id", profileController.deleteProfile);
 
 export default router;

@@ -11,7 +11,6 @@ const storage = multer.diskStorage({
     filename: (req, file, cb) => {
         const uniqueName =
             file.fieldname + "-" + Date.now() + path.extname(file.originalname);
-
         cb(null, uniqueName);
     }
 })
@@ -27,11 +26,11 @@ const fileFilter = (req, file, cb) => {
         "video/mp4",
     ];
 
-    if(!allowedFile.includes(file.mimetype)) {
-        return new HttpError("invalid file type", 400)
-    }
+   if (!allowedFile.includes(file.mimetype)) {
+    return cb(new HttpError("invalid file type", 400), false);
+  }
 
-    cb(null, true)
+  cb(null, true);
 }
 
 const uploads = multer({

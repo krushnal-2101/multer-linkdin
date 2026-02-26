@@ -1,3 +1,5 @@
+
+import { profile } from "node:console";
 import HttpError from "../middleware/HttpError.js";
 import Profile from "../model/ProfileModel.js";
 
@@ -28,4 +30,80 @@ const createProfile = async (req, res, next) => {
   }
 };
 
-export default createProfile;
+const getAllProfile = async (req, res, next)=> {
+  try{
+    const profiles = await Profile.find({});
+
+    if(profiles.length === 0){
+      res.status(200).json({massage: "no data available"})
+    }
+    res.status(200).json({ success: true, profiles})
+  }catch(error){
+    next(new HttpError(error.massage, 500))
+  }
+};
+
+const profileById = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+
+    const profile = await Profile.findById(id);
+
+    if (!profile) {
+      return next(new HttpError("profile not found", 404));
+    }
+
+    res.status(200).json({ success: true, profile });
+  } catch (error) {
+    next(new HttpError(error.message, 500));
+  }
+};
+
+
+// delete
+
+
+const deleteProfile = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+
+    const profile = await Profile.findById(id);
+
+    if (!profile) {
+      return next(new HttpError("profile not found", 404));
+    }
+
+    if (profile.profileImage) {
+      fs.unlinkSync(profile.profileImage);
+    }
+
+    if (profile.resume) {
+      fs.unlinkSync(profile.resume);
+    }
+
+    if (profile.introVideo) {
+      fs.unlinkSync(profile.introVideo);
+    }
+
+    if (profile.projectImages) {
+      profile.projectImages.map((file) => {
+        return fs.unlinkSync(file);
+      });
+    }
+
+    await profile.deleteOne();
+
+    res.status(200).json({
+      success: true,
+      message: "profile and profile related data deleted successfully ",
+    });
+  } catch (error) {
+    next(new HttpError(error.message, 500));
+  }
+};
+
+
+
+
+
+export default { createProfile, getAllProfile, profileById, deleteProfile };
